@@ -448,45 +448,7 @@ function getRecipeCategory(recipe) {
     // 6. Dinner
     return "dinner";
 }
-function getDietaryBadges(recipe) {
-    // Allow optional manual override in recipes.json (e.g., "dietary": "☪️✡️" or "none")
-    if (recipe.dietary !== undefined) {
-        return recipe.dietary === "none" ? "" : ` ${recipe.dietary}`;
-    }
 
-    const category = getRecipeCategory(recipe);
-
-    // 🚫 NEVER apply Halal or Kosher badges to alcoholic drinks
-    if (category === "drink") {
-        return "";
-    }
-
-    const fullText = `${recipe.title} ${recipe.subtitle} ${recipe.ingredients.join(" ")}`.toLowerCase();
-
-    // 1. Check Pork & All Spirits/Alcohol (Disqualifies BOTH Halal and Kosher)
-    const hasPork = /\b(pork|bacon|ham|prosciutto|pancetta|sausage|pepperoni|salami|chorizo|lard|ribs)\b/.test(fullText);
-    const hasAlcohol = /\b(wine|beer|rum|bourbon|whiskey|whisky|vodka|brandy|cognac|champagne|prosecco|gin|tequila|mezcal|scotch|vermouth|cachaça|cachaca|absinthe|pisco|campari|aperol|amaro|limoncello|midori|kahlua|kahlúa|mirin|sake|liqueur|amaretto|marsala|sherry|bitters)\b/.test(fullText);
-
-    if (hasPork || hasAlcohol) {
-        return "";
-    }
-
-    // 2. Check Shellfish / Non-Kosher Seafood (Halal OK, NOT Kosher)
-    const hasShellfish = /\b(squid|calamari|octopus|shrimp|prawn|crab|lobster|clam|mussel|oyster|scallop|crawfish|crayfish)\b/.test(fullText);
-
-    // 3. Check Meat + Dairy combination (Halal OK, NOT Kosher)
-    const hasMeat = /\b(beef|steak|sirloin|ribeye|brisket|chicken|turkey|lamb|veal|duck|venison|meatball|ground meat)\b/.test(fullText);
-    const hasDairy = /\b(milk|cream|cheese|butter|yogurt|parmesan|mozzarella|cheddar|gruyere|gruyère|feta|ricotta|sour cream|ghee|whey)\b/.test(fullText);
-
-    const isHalal = true;
-    const isKosher = !hasShellfish && !(hasMeat && hasDairy);
-
-    let badges = "";
-    if (isHalal) badges += "☪️";
-    if (isKosher) badges += "✡️";
-
-    return badges ? ` ${badges}` : "";
-}
 // --- DYNAMIC DATA LOADER (REPLACES THE OLD DATA.JS FILE) ---
 async function loadRecipeVaultData() {
     try {
@@ -632,7 +594,7 @@ function initApp() {
         const category = getRecipeCategory(recipe);
         const option = document.createElement("option");
         option.value = recipe.id;
-        option.textContent = `${recipe.emoji} ${recipe.title}${getDietaryBadges(recipe)}`;
+        option.textContent = `${recipe.emoji} ${recipe.title}`;
 
         if (category === "drink" || category === "mocktail") {
             if (drinkDropdown) drinkDropdown.appendChild(option);
@@ -675,7 +637,7 @@ function initApp() {
         cardWrapper.innerHTML = `
             <section class="recipe-card">
                 <button class="heart-btn" aria-label="${escapeHTML(heartLabel)}" data-recipe-id="${escapeHTML(recipe.id)}">${heartEmoji}</button>
-                <h2>${escapeHTML(recipe.emoji)} ${escapeHTML(recipe.title)}${getDietaryBadges(recipe)}</h2>
+               <h2>${escapeHTML(recipe.emoji)} ${escapeHTML(recipe.title)}</h2>
                 <p>${escapeHTML(recipe.subtitle)}</p>
                  <div>
                     <img src="${escapeHTML(getRecipeImageSrc(recipe.image))}" 
@@ -863,7 +825,7 @@ function openDetailedView(recipeId, sourceView = null) {
     }
 
     // Injects raw text parameters safely
-    document.getElementById("overlay-title").textContent = `${targetRecipe.emoji} ${targetRecipe.title}${getDietaryBadges(targetRecipe)}`;
+    document.getElementById("overlay-title").textContent = `${targetRecipe.emoji} ${targetRecipe.title}`;
     document.getElementById("overlay-subtitle").textContent = targetRecipe.subtitle;
     
     const subtitleEl = document.getElementById("overlay-subtitle");
@@ -1215,23 +1177,23 @@ function generateRandomMealPlan(reusePrevious = false) {
             <div style="display: flex; flex-direction: column; gap: 15px;">
                 <div class="meal-plan-item" data-recipe-id="${escapeHTML(bfastChoice.id)}" style="cursor: pointer; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                     <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🌅 Breakfast</span>
-                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(bfastChoice.emoji)} ${escapeHTML(bfastChoice.title)}${bfastChoice.id ? getDietaryBadges(bfastChoice) : ""}</span>
+                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(bfastChoice.emoji)} ${escapeHTML(bfastChoice.title)}</span>
                 </div>
                 <div class="meal-plan-item" data-recipe-id="${escapeHTML(appChoice.id)}" style="cursor: pointer; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                     <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🧅 Appetizer Snack</span>
-                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(appChoice.emoji)} ${escapeHTML(appChoice.title)}${appChoice.id ? getDietaryBadges(appChoice) : ""}</span>
+                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(appChoice.emoji)} ${escapeHTML(appChoice.title)}</span>
                 </div>
                 <div class="meal-plan-item" data-recipe-id="${escapeHTML(lunchChoice.id)}" style="cursor: pointer; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                     <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">☀️ Lunch</span>
-                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(lunchChoice.emoji)} ${escapeHTML(lunchChoice.title)}${lunchChoice.id ? getDietaryBadges(lunchChoice) : ""}</span>
+                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(lunchChoice.emoji)} ${escapeHTML(lunchChoice.title)}</span>
                 </div>
                 <div class="meal-plan-item" data-recipe-id="${escapeHTML(dinnerChoice.id)}" style="cursor: pointer; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                     <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🌙 Dinner</span>
-                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dinnerChoice.emoji)} ${escapeHTML(dinnerChoice.title)}${dinnerChoice.id ? getDietaryBadges(dinnerChoice) : ""}</span>
+                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dinnerChoice.emoji)} ${escapeHTML(dinnerChoice.title)}</span>
                 </div>
                 <div class="meal-plan-item" data-recipe-id="${escapeHTML(dessertChoice.id)}" style="cursor: pointer; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                     <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🍪 Dessert</span>
-                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dessertChoice.emoji)} ${escapeHTML(dessertChoice.title)}${dessertChoice.id ? getDietaryBadges(dessertChoice) : ""}</span>
+                    <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dessertChoice.emoji)} ${escapeHTML(dessertChoice.title)}</span>
                 </div>
             </div>
             <p style="text-align: center; margin: 10px 0 0 0; font-size: 0.85rem; color: #848d9e;">
@@ -1340,23 +1302,23 @@ function generateHealthyMealPlan(reusePrevious = false) {
                     <div style="display: flex; flex-direction: column; gap: 15px;">
                         <div class="meal-plan-item" data-recipe-id="${escapeHTML(bfastChoice.id)}" style="cursor: ${bfastChoice.id ? 'pointer' : 'default'}; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                             <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🌅 Breakfast</span>
-                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(bfastChoice.emoji)} ${escapeHTML(bfastChoice.title)}${bfastChoice.id ? getDietaryBadges(bfastChoice) : ""} (${escapeHTML(bfastChoice.nutrition?.calories || 0)} kcal)</span>
+                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(bfastChoice.emoji)} ${escapeHTML(bfastChoice.title)} (${escapeHTML(bfastChoice.nutrition?.calories || 0)} kcal)</span>
                         </div>
                         <div class="meal-plan-item" data-recipe-id="${escapeHTML(appChoice.id)}" style="cursor: ${appChoice.id ? 'pointer' : 'default'}; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                             <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🧅 Appetizer Snack</span>
-                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(appChoice.emoji)} ${escapeHTML(appChoice.title)}${appChoice.id ? getDietaryBadges(appChoice) : ""} (${escapeHTML(appChoice.nutrition?.calories || 0)} kcal)</span>
+                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(appChoice.emoji)} ${escapeHTML(appChoice.title)} (${escapeHTML(appChoice.nutrition?.calories || 0)} kcal)</span>
                         </div>
                         <div class="meal-plan-item" data-recipe-id="${escapeHTML(lunchChoice.id)}" style="cursor: ${lunchChoice.id ? 'pointer' : 'default'}; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                             <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">☀️ Lunch</span>
-                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(lunchChoice.emoji)} ${escapeHTML(lunchChoice.title)}${lunchChoice.id ? getDietaryBadges(lunchChoice) : ""} (${escapeHTML(lunchChoice.nutrition?.calories || 0)} kcal)</span>
+                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(lunchChoice.emoji)} ${escapeHTML(lunchChoice.title)} (${escapeHTML(lunchChoice.nutrition?.calories || 0)} kcal)</span>
                         </div>
                         <div class="meal-plan-item" data-recipe-id="${escapeHTML(dinnerChoice.id)}" style="cursor: ${dinnerChoice.id ? 'pointer' : 'default'}; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                             <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🌙 Dinner</span>
-                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dinnerChoice.emoji)} ${escapeHTML(dinnerChoice.title)}${dinnerChoice.id ? getDietaryBadges(dinnerChoice) : ""} (${escapeHTML(dinnerChoice.nutrition?.calories || 0)} kcal)</span>
+                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dinnerChoice.emoji)} ${escapeHTML(dinnerChoice.title)} (${escapeHTML(dinnerChoice.nutrition?.calories || 0)} kcal)</span>
                         </div>
                         <div class="meal-plan-item" data-recipe-id="${escapeHTML(dessertChoice.id)}" style="cursor: ${dessertChoice.id ? 'pointer' : 'default'}; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                             <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">🍪 Dessert</span>
-                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dessertChoice.emoji)} ${escapeHTML(dessertChoice.title)}${dessertChoice.id ? getDietaryBadges(dessertChoice) : ""} (${escapeHTML(dessertChoice.nutrition?.calories || 0)} kcal)</span>
+                            <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(dessertChoice.emoji)} ${escapeHTML(dessertChoice.title)} (${escapeHTML(dessertChoice.nutrition?.calories || 0)} kcal)</span>
                         </div>
                     </div>
                     <p style="text-align: center; margin: 10px 0 0 0; font-size: 0.85rem; color: #848d9e;">
@@ -1477,7 +1439,7 @@ function generateWeeklyDrinkPlan(reusePrevious = false) {
                 ${lastDrinkMenuPicks.map(({ day, icon, drink }) => `
                     <div class="meal-plan-item" data-recipe-id="${escapeHTML(drink.id)}" style="cursor: pointer; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                         <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">${icon} ${day}</span>
-                        <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(drink.emoji)} ${escapeHTML(drink.title)}${drink.id ? getDietaryBadges(drink) : ""}</span>
+                        <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(drink.emoji)} ${escapeHTML(drink.title)}</span>
                     </div>
                 `).join("")}
             </div>
@@ -1590,7 +1552,7 @@ function generateWeeklyMocktailPlan(reusePrevious = false) {
                 ${lastMocktailMenuPicks.map(({ day, icon, drink }) => `
                     <div class="meal-plan-item" data-recipe-id="${escapeHTML(drink.id)}" style="cursor: pointer; background: rgba(28, 33, 42, 0.6); padding: 12px; border-radius: 8px; border-left: 4px solid #d4af37;">
                         <span style="color: #848d9e; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px;">${icon} ${day}</span>
-                        <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(drink.emoji)} ${escapeHTML(drink.title)}${drink.id ? getDietaryBadges(drink) : ""}</span>
+                        <span style="font-size: 1.1rem; font-weight: 500; color: #ffffff;">${escapeHTML(drink.emoji)} ${escapeHTML(drink.title)}</span>
                     </div>
                 `).join("")}
             </div>
@@ -1738,7 +1700,7 @@ function generateMasterShoppingList() {
 
                 const headerHTML = `
                     <h3 style="color: #d4af37; margin-bottom: 10px; font-size: 1.15rem; border-bottom: 1px solid rgba(132, 141, 158, 0.3); padding-bottom: 5px; text-align: left;">
-                        ${escapeHTML(recipe.emoji)} ${escapeHTML(recipe.title)}${getDietaryBadges(recipe)}${scaleBadge}
+                        ${escapeHTML(recipe.emoji)} ${escapeHTML(recipe.title)}${scaleBadge}
                     </h3>
                 `;
 
