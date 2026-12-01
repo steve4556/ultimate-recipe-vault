@@ -1018,7 +1018,16 @@ function openDetailedView(recipeId, sourceView = null) {
 
      // 3. Instructions
     const instructionsElement = document.getElementById("overlay-instructions");
-    instructionsElement.innerHTML = targetRecipe.instructions.map(step => `<li>${escapeHTML(step)}</li>`).join("");
+    instructionsElement.innerHTML = targetRecipe.instructions
+        .map(step => `<li class="instruction-step">${escapeHTML(step)}</li>`)
+        .join("");
+
+    // Toggle strikethrough when a user taps a step while cooking
+    instructionsElement.onclick = (e) => {
+        const stepItem = e.target.closest(".instruction-step");
+        if (!stepItem) return;
+        stepItem.classList.toggle("completed");
+    };
 
     // Triggers your overlay layout transitions via CSS class switches
     overlay.classList.add("is-active");

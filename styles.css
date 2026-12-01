@@ -531,6 +531,25 @@ dd {
     padding-left: 5px;
 }
 
+/* --- Checkable Instruction Steps --- */
+.instruction-step {
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: all 0.2s ease;
+    color: #eeeeee;
+    padding-left: 6px;
+}
+
+.instruction-step:hover {
+    color: #d4af37;
+}
+
+.instruction-step.completed {
+    text-decoration: line-through;
+    opacity: 0.45;
+    color: #848d9e;
+}
+
 /* --- Meal Plan & Shopping List Cards --- */
 .meal-plan-box {
     display: flex;
